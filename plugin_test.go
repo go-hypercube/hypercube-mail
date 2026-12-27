@@ -14,10 +14,8 @@ import (
 	"github.com/go-hypercube/go-hypercube/database"
 	"github.com/go-hypercube/go-hypercube/i18n"
 	"github.com/go-hypercube/go-hypercube/plugin"
-	memorycache "github.com/go-hypercube/hypercube-cache-memory"
 	mail "github.com/go-hypercube/hypercube-mail"
 	"github.com/go-hypercube/hypercube-mail/mailtest"
-	memoryqueue "github.com/go-hypercube/hypercube-queue-memory"
 	_ "github.com/mattn/go-sqlite3"
 	"golang.org/x/text/language"
 )
@@ -50,7 +48,7 @@ func TestPluginBindingsTranslatorAndOwnership(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a, err := app.New(&app.Options{Config: cfg, Database: db, DatabaseDialect: database.SQLite, Cache: memorycache.New(), Queue: memoryqueue.New(), Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Translator: translator})
+	a, err := app.New(&app.Options{Config: cfg, Database: db, DatabaseDialect: database.SQLite, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)), Translator: translator})
 	if err != nil {
 		t.Fatal(err)
 	}
