@@ -5,8 +5,8 @@ Hypercube plugins. SMTP, MIME encoding, Markdown, layouts, localization, regular
 byte-backed attachments, and an in-memory testing recorder are included.
 
 The module does not start delivery workers, queue messages, retry submissions,
-persist inboxes, or implement notifications. Auth and authorization remain
-independent and unchanged; their eventual notification integration is separate.
+persist inboxes, or implement notifications. Auth composes this service through the notification mail adapter; notification
+owns encrypted queueing, expiry, delivery observations, and retries.
 
 ## Standalone delivery
 
