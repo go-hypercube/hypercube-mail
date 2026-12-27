@@ -241,3 +241,5 @@ go test -race -count=1 -timeout=5m ./...
 SMTP tests use buffered in-memory pipes, private test certificates, explicit phase
 barriers, and virtual-time deadline tests. They require no listening sockets,
 SMTP daemon, external credentials, or sleeps for synchronization.
+
+Shared application cache and queue are optional. Injected resources remain caller-owned. Synchronous operations need no shared application cache or queue.
