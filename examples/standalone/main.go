@@ -47,7 +47,7 @@ func run(ctx context.Context, send bool, locale string) error {
 		if err != nil {
 			return err
 		}
-		options, err = mail.OptionsFromConfig(cfg)
+		options, err = mailOptions(cfg)
 		if err != nil {
 			return err
 		}

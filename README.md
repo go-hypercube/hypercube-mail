@@ -83,22 +83,14 @@ can leave acceptance uncertain; this module never automatically retries.
 
 ## Configuration
 
-`mail.OptionsFromConfig(config.Config)` constructs options and SMTP without
-connecting. It reads only these shared settings:
-
-| Setting | Default or requirement |
-| --- | --- |
-| `MAIL_FROM` | Required; one mailbox, optionally `Reports <reports@example.com>` |
-| `MAIL_SMTP_ADDRESS` | Required numeric `host:port` |
-| `MAIL_SMTP_USERNAME` | Optional AUTH PLAIN username |
-| `MAIL_SMTP_PASSWORD` | Optional authentication password |
-| `MAIL_SMTP_IMPLICIT_TLS` | `false`, requiring STARTTLS |
-| `MAIL_TIMEOUT` | `10s`, shared by constructed service and SMTP |
-| `MAIL_MAX_MESSAGE_BYTES` | `26214400` encoded bytes |
-
-Explicit nonpositive configured timeouts or limits are rejected. Set trust roots,
-templates, translator, or a replacement transport through typed options before
-calling `NewService` or `New`. No existing auth configuration is read or changed.
+Start from `mail.DefaultOptions()`, set `From` to a valid mailbox and `Transport`
+to an explicitly constructed sender, then call `mail.NewService` or `mail.New`.
+`Options.Timeout` defaults to 10s and must be positive. `SMTPOptions.Address`
+requires a numeric host:port. Username and password are optional; implicit TLS
+is false (STARTTLS is required), and `MaxMessageBytes` defaults to 26214400.
+Negative limits and timeouts fail construction. TLS roots, templates, translator,
+and transports are typed dependencies and remain caller-owned. Construction does no I/O.
+The standalone example maps its own MAIL_* environment conventions into these options.
 
 ## Templates, Markdown, and layouts
 
