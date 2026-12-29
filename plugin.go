@@ -52,6 +52,7 @@ func (p *Plugin) Register(ctx context.Context, a *plugin.App) (*plugin.Registrat
 	}
 	o := p.options
 	o.Translator = a.Translator()
+	o.Events = a.Events
 	s, err := NewService(o)
 	if err != nil {
 		return nil, err
