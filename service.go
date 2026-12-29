@@ -6,11 +6,17 @@ import (
 	"reflect"
 	"time"
 
+	"github.com/go-hypercube/go-hypercube/event"
+
 	"github.com/go-hypercube/go-hypercube/i18n"
 )
 
 // Options configures a synchronous service. Injected resources remain caller-owned.
 type Options struct {
+	// Events publishes safe metadata; plugins inherit their application event scope.
+	Events *event.Client
+	// CaptureContent explicitly enables bounded mail/SMS content event previews.
+	CaptureContent bool
 	// Transport submits completed messages and must be concurrency safe.
 	Transport Transport
 	// From supplies a sender only when the message sender is entirely unset.
@@ -54,7 +60,9 @@ func NewService(o Options) (*Service, error) {
 }
 
 // Send validates and submits m in the calling goroutine. It does not mutate m.
-func (s *Service) Send(ctx context.Context, m Message) error {
+func (s *Service) Send(ctx context.Context, m Message) (err error) {
+	ctx, finish := s.beginSend(ctx, m)
+	defer finish(&err)
 	ctx, cancel := context.WithTimeout(ctx, s.options.Timeout)
 	defer cancel()
 	if err := ctx.Err(); err != nil {
