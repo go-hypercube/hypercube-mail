@@ -51,6 +51,9 @@ func (p *Plugin) Register(ctx context.Context, a *plugin.App) (*plugin.Registrat
 		return nil, fmt.Errorf("%w: plugin application required", ErrInvalidOptions)
 	}
 	o := p.options
+	if o.Instrumentation == nil {
+		o.Instrumentation = a.Instrumentation()
+	}
 	o.Translator = a.Translator()
 	o.Events = a.Events
 	s, err := NewService(o)
