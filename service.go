@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"time"
 
+	"github.com/go-hypercube/go-hypercube/observe"
+
 	"github.com/go-hypercube/go-hypercube/event"
 
 	"github.com/go-hypercube/go-hypercube/i18n"
@@ -13,6 +15,8 @@ import (
 
 // Options configures a synchronous service. Injected resources remain caller-owned.
 type Options struct {
+	// Instrumentation receives value-only operation telemetry; nil disables standalone observation.
+	Instrumentation observe.Instrumentation
 	// Events publishes safe metadata; plugins inherit their application event scope.
 	Events *event.Client
 	// CaptureContent explicitly enables bounded mail/SMS content event previews.
@@ -61,6 +65,9 @@ func NewService(o Options) (*Service, error) {
 
 // Send validates and submits m in the calling goroutine. It does not mutate m.
 func (s *Service) Send(ctx context.Context, m Message) (err error) {
+	ctx, telemetryFinish := s.beginTelemetry(ctx, "Send")
+	defer telemetryFinish(&err, nil)
+
 	ctx, finish := s.beginSend(ctx, m)
 	defer finish(&err)
 	ctx, cancel := context.WithTimeout(ctx, s.options.Timeout)
@@ -82,7 +89,10 @@ func (s *Service) Send(ctx context.Context, m Message) (err error) {
 
 // Render prepares complete content using the configured or context translator.
 // Combine the result with message addressing and attachments before calling Send.
-func (s *Service) Render(ctx context.Context, request Template) (Content, error) {
+func (s *Service) Render(ctx context.Context, request Template) (telemetryResult0 Content, telemetryResult1 error) {
+	ctx, telemetryFinish := s.beginTelemetry(ctx, "Render")
+	defer telemetryFinish(&telemetryResult1, nil)
+
 	ctx, cancel := context.WithTimeout(ctx, s.options.Timeout)
 	defer cancel()
 	if err := ctx.Err(); err != nil {

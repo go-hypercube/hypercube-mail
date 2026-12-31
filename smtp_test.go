@@ -319,6 +319,7 @@ func TestSMTPCancellationAtProtocolPhases(t *testing.T) {
 				client, server := bufferedPair(t)
 				entered := make(chan struct{})
 				peerDone := make(chan smtpSession, 1)
+				releasePeer := make(chan struct{})
 				go func() {
 					peerDone <- smtpPeer(server, cert, implicit, true, "", func(current string) bool {
 						if current != phase {
@@ -326,6 +327,8 @@ func TestSMTPCancellationAtProtocolPhases(t *testing.T) {
 						}
 						close(entered)
 						<-ctx.Done()
+						// Keep the peer open until Send observes its own cancellation.
+						<-releasePeer
 						return true
 					})
 				}()
@@ -348,6 +351,7 @@ func TestSMTPCancellationAtProtocolPhases(t *testing.T) {
 				}
 				cancel()
 				err = <-done
+				close(releasePeer)
 				<-peerDone
 				if phase == "QUIT" {
 					if err != nil {
